@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Portal - Enhanced Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Root Variables */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --error-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --shadow-heavy: 0 15px 30px rgba(0, 0, 0, 0.12);
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --input-focus: rgba(255, 255, 255, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Static Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Main Container - Fit to Screen */
+        .login-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--shadow-heavy);
+            overflow: hidden;
+            width: 100%;
+            max-width: 420px;
+            max-height: 95vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Compact Header Section */
+        .login-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 30px 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                conic-gradient(from 0deg, transparent, rgba(255,255,255,0.1), transparent),
+                radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .login-header p {
+            opacity: 0.95;
+            font-size: 14px;
+            font-weight: 400;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.2);
+        }
+
+        .header-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Scrollable Form Section */
+        .login-form {
+            padding: 25px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.9));
+            position: relative;
+            flex: 1;
+            overflow-y: auto;
+            max-height: calc(95vh - 140px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+
+        .form-group label::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 25px;
+            height: 2px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 16px;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus + .input-icon {
+            color: #667eea;
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        /* Password Toggle */
+        .password-toggle {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 6px;
+            transition: all 0.3s ease;
+            z-index: 3;
+            border-radius: 50%;
+        }
+
+        .password-toggle:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* Repositioned Captcha Section */
+        .captcha-section {
+            margin-bottom: 20px;
+        }
+
+        .captcha-display-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 15px;
+            background: linear-gradient(145deg, rgba(248, 250, 252, 0.8), rgba(241, 245, 249, 0.9));
+            border-radius: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .captcha-display-container:hover {
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .captcha-display {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: var(--text-primary);
+            text-align: center;
+            min-width: 120px;
+            user-select: none;
+            background: 
+                linear-gradient(45deg, #f8f9fa 25%, transparent 25%),
+                linear-gradient(-45deg, #f8f9fa 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #f8f9fa 75%),
+                linear-gradient(-45deg, transparent 75%, #f8f9fa 75%);
+            background-size: 6px 6px;
+            background-position: 0 0, 0 3px, 3px -3px, -3px 0px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .captcha-display:hover {
+            transform: scale(1.02);
+        }
+
+        .refresh-captcha {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .refresh-captcha::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        }
+
+        .refresh-captcha:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .captcha-input-wrapper {
+            position: relative;
+        }
+
+        .captcha-input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .captcha-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        /* Compact Buttons */
+        .btn-primary {
+            width: 100%;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 16px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-secondary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: var(--primary-gradient);
+            transition: width 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn-secondary:hover::before {
+            width: 100%;
+        }
+
+        .btn-secondary:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Loading State */
+        .btn-loading {
+            opacity: 0.8;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .spinner {
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            margin-right: 8px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Compact Messages */
+        .message {
+            padding: 12px 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .message::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+
+        .error-message::before {
+            background: #dc2626;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #059669;
+            border: 1px solid #6ee7b7;
+        }
+
+        .success-message::before {
+            background: #059669;
+        }
+
+        /* Compact Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 2% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 420px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            background: #f1f5f9;
+            color: #333;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            text-align: center;
+            font-weight: 700;
+            font-size: 24px;
+        }
+
+        .modal p {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* Compact Forgot Password Link */
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .forgot-password a::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 6px;
+            left: 50%;
+            background: #667eea;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .forgot-password a:hover::before {
+            width: 70%;
+        }
+
+        .forgot-password a:hover {
+            color: #5a67d8;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* Compact Success Popup */
+        .success-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            text-align: center;
+            display: none;
+            max-width: 380px;
+            width: 90%;
+        }
+
+        .success-popup .success-icon {
+            font-size: 60px;
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+
+        .success-popup h3 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .success-popup p {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* Responsive Design - Enhanced for Screen Fit */
+        @media (max-height: 700px) {
+            .login-container {
+                max-height: 98vh;
+            }
+            
+            .login-header {
+                padding: 20px 25px;
+            }
+            
+            .header-icon {
+                font-size: 36px;
+                margin-bottom: 10px;
+            }
+            
+            .login-header h1 {
+                font-size: 24px;
+                margin-bottom: 5px;
+            }
+            
+            .login-header p {
+                font-size: 12px;
+            }
+            
+            .login-form {
+                padding: 20px;
+                max-height: calc(98vh - 120px);
+            }
+            
+            .form-group {
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+
+            .login-container {
+                max-width: 100%;
+                margin: 0;
+                border-radius: 15px;
+                max-height: 98vh;
+            }
+
+            .login-form {
+                padding: 20px;
+                max-height: calc(98vh - 120px);
+            }
+
+            .login-header {
+                padding: 25px 20px;
+            }
+
+            .login-header h1 {
+                font-size: 24px;
+            }
+
+            .header-icon {
+                font-size: 40px;
+            }
+
+            .captcha-display-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                padding: 15px;
+            }
+
+            .captcha-display {
+                min-width: auto;
+                font-size: 16px;
+                letter-spacing: 2px;
+                padding: 10px 14px;
+            }
+
+            .modal-content {
+                margin: 5% auto;
+                padding: 25px 20px;
+                border-radius: 15px;
+                max-height: 85vh;
+            }
+
+            .form-group input {
+                padding: 14px 18px 14px 45px;
+                font-size: 14px;
+            }
+
+            .input-icon {
+                left: 16px;
+                font-size: 15px;
+            }
+
+            .password-toggle {
+                right: 16px;
+                font-size: 15px;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            .success-popup {
+                padding: 25px 20px;
+                border-radius: 15px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        .login-form::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .login-form::-webkit-scrollbar-track {
+            background: rgba(241, 245, 249, 0.8);
+            border-radius: 10px;
+        }
+
+        .login-form::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .login-form::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        }
+
+        /* Focus Visible for Accessibility */
+        .btn-primary:focus-visible,
+        .btn-secondary:focus-visible,
+        .form-group input:focus-visible {
+            outline: 2px solid rgba(102, 126, 234, 0.5);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <i class="fas fa-user-shield header-icon"></i>
+            <h1>Employee Portal</h1>
+            <p>Secure Access Gateway</p>
+        </div>
+        
+        <div class="login-form">
+            <div class="error-message message" id="errorMessage"></div>
+            <div class="success-message message" id="successMessage"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="employeeId">Employee ID</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="employeeId" name="employeeId" required 
+                               placeholder="Enter your Employee ID">
+                        <i class="fas fa-user input-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" name="password" required 
+                               placeholder="Enter your password">
+                        <i class="fas fa-lock input-icon"></i>
+                        <button type="button" class="password-toggle" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Repositioned Captcha Section -->
+                <div class="captcha-section">
+                    <label>Security Verification</label>
+                    <div class="captcha-display-container">
+                        <div class="captcha-display" id="captchaDisplay"></div>
+                        <button type="button" class="refresh-captcha" id="refreshCaptcha" title="Refresh Captcha">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div class="captcha-input-wrapper">
+                        <input type="text" id="captchaInput" class="captcha-input" 
+                               placeholder="Enter the code shown above" required>
+                        <i class="fas fa-shield-alt input-icon"></i>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    <i class="fas fa-sign-in-alt" style="margin-right: 8px;"></i>
+                    Login
+                </button>
+                
+                <button type="button" class="btn-secondary" id="signupBtn">
+                    <i class="fas fa-user-plus" style="margin-right: 8px;"></i>
+                    Create New Account
+                </button>
+            </form>
+            
+            <div class="forgot-password">
+                <a href="#" id="forgotPasswordLink">
+                    <i class="fas fa-key" style="margin-right: 6px;"></i>
+                    Forgot Password?
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeSignupModal">&times;</span>
+            <h2><i class="fas fa-user-plus" style="margin-right: 10px; color: #667eea;"></i>Create Account</h2>
+            <p>Fill in the details to create your employee account</p>
+            
+            <form id="signupForm">
+                <div class="form-group">
+                    <label for="signupEmployeeId">Employee ID</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="signupEmployeeId" name="employeeId" required 
+                               placeholder="Enter your Employee ID" maxlength="50">
+                        <i class="fas fa-id-badge input-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="signupPassword" name="password" required 
+                               placeholder="Create a password" minlength="6">
+                        <i class="fas fa-lock input-icon"></i>
+                        <button type="button" class="password-toggle" id="toggleSignupPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="confirmPassword" name="confirmPassword" required 
+                               placeholder="Confirm your password" minlength="6">
+                        <i class="fas fa-lock input-icon"></i>
+                        <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupMobile">Mobile Number</label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="signupMobile" name="mobile" required 
+                               placeholder="Enter your mobile number" pattern="[0-9]{10}" maxlength="10">
+                        <i class="fas fa-phone input-icon"></i>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="signupSubmitBtn">
+                    <i class="fas fa-user-check" style="margin-right: 8px;"></i>
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Popup -->
+    <div id="successPopup" class="success-popup">
+        <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h3>Success!</h3>
+        <p id="successPopupMessage">Account created successfully!</p>
+        <button class="btn-primary" onclick="closeSuccessPopup()" style="width: auto; padding: 12px 25px;">
+            <i class="fas fa-check" style="margin-right: 8px;"></i>
+            Continue
+        </button>
+    </div>
+
+    <!-- Overlay for Success Popup -->
+    <div id="successOverlay" class="modal" style="background: rgba(0, 0, 0, 0.8);"></div>
+
+    <script>
+        // Global variables
+        let currentCaptcha = '';
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            generateCaptcha();
+            setupEventListeners();
+            setupResponsiveHandlers();
+        });
+
+        // Generate random alphanumeric captcha
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+            currentCaptcha = '';
+            for (let i = 0; i < 6; i++) {
+                currentCaptcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('captchaDisplay').textContent = currentCaptcha;
+        }
+
+        // Setup responsive handlers
+        function setupResponsiveHandlers() {
+            // Handle orientation change
+            window.addEventListener('orientationchange', function() {
+                setTimeout(() => {
+                    adjustForViewport();
+                }, 100);
+            });
+
+            // Handle resize
+            window.addEventListener('resize', debounce(adjustForViewport, 250));
+
+            // Initial adjustment
+            adjustForViewport();
+        }
+
+        // Adjust for different viewports
+        function adjustForViewport() {
+            const container = document.querySelector('.login-container');
+            const viewport = {
+                width: window.innerWidth,
+                height: window.innerHeight
+            };
+
+            // Adjust container for very small screens
+            if (viewport.height < 600) {
+                container.style.maxHeight = '98vh';
+            } else {
+                container.style.maxHeight = '95vh';
+            }
+
+            // Adjust modal positioning
+            const modals = document.querySelectorAll('.modal-content');
+            modals.forEach(modal => {
+                if (viewport.width < 768) {
+                    modal.style.margin = '2% auto';
+                    modal.style.maxHeight = '90vh';
+                } else {
+                    modal.style.margin = '2% auto';
+                    modal.style.maxHeight = '90vh';
+                }
+            });
+        }
+
+        // Debounce function for performance
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Setup all event listeners
+        function setupEventListeners() {
+            // Password toggle functionality
+            setupPasswordToggles();
+            
+            // Refresh captcha
+            document.getElementById('refreshCaptcha').addEventListener('click', generateCaptcha);
+
+            // Login form submission
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+
+            // Signup button
+            document.getElementById('signupBtn').addEventListener('click', function() {
+                document.getElementById('signupModal').style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            });
+
+            // Signup form submission
+            document.getElementById('signupForm').addEventListener('submit', handleSignup);
+
+            // Modal close buttons
+            setupModalCloseButtons();
+
+            // Close modals when clicking outside
+            setupModalOutsideClick();
+
+            // Keyboard navigation
+            setupKeyboardNavigation();
+        }
+
+        // Setup keyboard navigation
+        function setupKeyboardNavigation() {
+            document.addEventListener('keydown', function(e) {
+                // Close modals with Escape key
+                if (e.key === 'Escape') {
+                    const openModal = document.querySelector('.modal[style*="block"]');
+                    if (openModal) {
+                        openModal.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                    
+                    const successPopup = document.getElementById('successPopup');
+                    if (successPopup.style.display === 'block') {
+                        closeSuccessPopup();
+                    }
+                }
+
+                // Submit form with Ctrl+Enter
+                if (e.ctrlKey && e.key === 'Enter') {
+                    const activeForm = document.querySelector('form:not([style*="display: none"])');
+                    if (activeForm) {
+                        activeForm.dispatchEvent(new Event('submit'));
+                    }
+                }
+            });
+        }
+
+        // Setup password toggle functionality
+        function setupPasswordToggles() {
+            const toggleButtons = [
+                { button: 'togglePassword', input: 'password' },
+                { button: 'toggleSignupPassword', input: 'signupPassword' },
+                { button: 'toggleConfirmPassword', input: 'confirmPassword' }
+            ];
+
+            toggleButtons.forEach(({ button, input }) => {
+                const toggleBtn = document.getElementById(button);
+                const inputField = document.getElementById(input);
+                
+                if (toggleBtn && inputField) {
+                    toggleBtn.addEventListener('click', function() {
+                        const type = inputField.getAttribute('type') === 'password' ? 'text' : 'password';
+                        inputField.setAttribute('type', type);
+                        
+                        const icon = toggleBtn.querySelector('i');
+                        icon.classList.toggle('fa-eye');
+                        icon.classList.toggle('fa-eye-slash');
+                    });
+                }
+            });
+        }
+
+        // Setup modal close buttons
+        function setupModalCloseButtons() {
+            const closeButtons = [
+                { button: 'closeSignupModal', modal: 'signupModal' }
+            ];
+
+            closeButtons.forEach(({ button, modal }) => {
+                document.getElementById(button).addEventListener('click', function() {
+                    document.getElementById(modal).style.display = 'none';
+                    document.body.style.overflow = '';
+                });
+            });
+        }
+
+        // Setup modal outside click
+        function setupModalOutsideClick() {
+            window.addEventListener('click', function(event) {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                });
+            });
+        }
+
+        // Improved input validation function
+        function validateInput(value) {
+            if (value === null || value === undefined) {
+                return false;
+            }
+            // Trim whitespace and check if empty
+            const trimmedValue = String(value).trim();
+            return trimmedValue.length > 0;
+        }
+
+        // Handle signup form submission
+        async function handleSignup(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const employeeId = formData.get('employeeId');
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+            const mobile = formData.get('mobile');
+
+            // Clear previous messages
+            hideMessages();
+
+            // Improved validation with proper trimming
+            if (!validateInput(employeeId)) {
+                showError('Employee ID is required');
+                return;
+            }
+
+            if (!validateInput(password)) {
+                showError('Password is required');
+                return;
+            }
+
+            if (!validateInput(confirmPassword)) {
+                showError('Please confirm your password');
+                return;
+            }
+
+            if (!validateInput(mobile)) {
+                showError('Mobile number is required');
+                return;
+            }
+
+            // Trim values for comparison
+            const trimmedPassword = password.trim();
+            const trimmedConfirmPassword = confirmPassword.trim();
+            const trimmedMobile = mobile.trim();
+            const trimmedEmployeeId = employeeId.trim();
+
+            if (trimmedPassword !== trimmedConfirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+
+            if (trimmedPassword.length < 6) {
+                showError('Password must be at least 6 characters long');
+                return;
+            }
+
+            if (trimmedMobile.length !== 10 || !/^\d{10}$/.test(trimmedMobile)) {
+                showError('Please enter a valid 10-digit mobile number');
+                return;
+            }
+
+            if (trimmedEmployeeId.length > 50) {
+                showError('Employee ID must not exceed 50 characters');
+                return;
+            }
+
+            // Show loading state
+            const signupBtn = document.getElementById('signupSubmitBtn');
+            const originalText = signupBtn.innerHTML;
+            signupBtn.innerHTML = '<span class="spinner"></span>Creating Account...';
+            signupBtn.disabled = true;
+            signupBtn.classList.add('btn-loading');
+
+            try {
+                // Create new FormData with trimmed values
+                const cleanFormData = new FormData();
+                cleanFormData.append('action', 'signup');
+                cleanFormData.append('employeeId', trimmedEmployeeId);
+                cleanFormData.append('password', trimmedPassword);
+                cleanFormData.append('mobile', trimmedMobile);
+
+                const response = await fetch('login.php', {
+                    method: 'POST',
+                    body: cleanFormData
+                });
+
+                const contentType = response.headers.get('content-type');
+                let result;
+                
+                if (contentType && contentType.includes('application/json')) {
+                    result = await response.json();
+                } else {
+                    const textResult = await response.text();
+                    result = {
+                        success: textResult.includes('Success') || textResult.includes('successfully'),
+                        message: textResult
+                    };
+                }
+
+                console.log('Signup response:', result);
+
+                if (result.success) {
+                    document.getElementById('signupModal').style.display = 'none';
+                    document.body.style.overflow = '';
+                    document.getElementById('signupForm').reset();
+                    showSuccessPopup(result.message || 'Account created successfully! You can now login.');
+                } else {
+                    showError(result.message || 'Registration failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Signup error:', error);
+                showError('Network error. Please check your connection and try again.');
+            } finally {
+                signupBtn.innerHTML = originalText;
+                signupBtn.disabled = false;
+                signupBtn.classList.remove('btn-loading');
+            }
+        }
+
+        // Handle login form submission
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const employeeId = formData.get('employeeId');
+            const password = formData.get('password');
+            const captchaInput = document.getElementById('captchaInput').value;
+
+            // Clear previous messages
+            hideMessages();
+
+            // Improved validation with proper trimming
+            if (!validateInput(employeeId)) {
+                showError('Employee ID is required');
+                return;
+            }
+
+            if (!validateInput(password)) {
+                showError('Password is required');
+                return;
+            }
+
+            if (!validateInput(captchaInput)) {
+                showError('Please enter the captcha code');
+                return;
+            }
+
+            // Trim values
+            const trimmedEmployeeId = employeeId.trim();
+            const trimmedPassword = password.trim();
+            const trimmedCaptcha = captchaInput.trim();
+
+            // Case-insensitive captcha validation
+            if (trimmedCaptcha.toLowerCase() !== currentCaptcha.toLowerCase()) {
+                showError('Invalid captcha. Please try again.');
+                generateCaptcha();
+                document.getElementById('captchaInput').value = '';
+                return;
+            }
+
+            // Show loading state
+            const loginBtn = document.getElementById('loginBtn');
+            const originalText = loginBtn.innerHTML;
+            loginBtn.innerHTML = '<span class="spinner"></span>Verifying...';
+            loginBtn.disabled = true;
+            loginBtn.classList.add('btn-loading');
+
+            try {
+                // Create new FormData with trimmed values
+                const cleanFormData = new FormData();
+                cleanFormData.append('action', 'login');
+                cleanFormData.append('employeeId', trimmedEmployeeId);
+                cleanFormData.append('password', trimmedPassword);
+
+                const response = await fetch('login.php', {
+                    method: 'POST',
+                    body: cleanFormData
+                });
+
+                const contentType = response.headers.get('content-type');
+                let result;
+                
+                if (contentType && contentType.includes('application/json')) {
+                    result = await response.json();
+                } else {
+                    const textResult = await response.text();
+                    result = {
+                        success: textResult.includes('Success') || textResult.includes('successful'),
+                        message: textResult
+                    };
+                }
+
+                console.log('Login response:', result);
+                
+                if (result.success) {
+                    showSuccess('Login successful! Redirecting to dashboard...');
+                    
+                    // Redirect to users.html after 2 seconds in the same tab
+                    setTimeout(() => {
+                        window.open('user.html', '_self');
+                    }, 2000);
+                } else {
+                    showError(result.message || 'Invalid User');
+                    generateCaptcha();
+                    document.getElementById('captchaInput').value = '';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Network error. Please check your connection and try again.');
+                generateCaptcha();
+                document.getElementById('captchaInput').value = '';
+            } finally {
+                loginBtn.innerHTML = originalText;
+                loginBtn.disabled = false;
+                loginBtn.classList.remove('btn-loading');
+            }
+        }
+
+        // Show success popup
+        function showSuccessPopup(message) {
+            document.getElementById('successPopupMessage').textContent = message;
+            document.getElementById('successOverlay').style.display = 'block';
+            document.getElementById('successPopup').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close success popup
+        function closeSuccessPopup() {
+            document.getElementById('successOverlay').style.display = 'none';
+            document.getElementById('successPopup').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // Utility functions
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Touch support for mobile devices
+        if ('ontouchstart' in window) {
+            document.addEventListener('touchstart', function() {
+                document.body.classList.add('touch-device');
+            });
+        }
+    </script>
+</body>
+</html>

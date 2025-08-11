@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vizag Steel Plant - Employee Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid #e74c3c;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .company-info h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.2rem;
+        }
+
+        .company-info p {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        /* Navigation Styles */
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-menu li {
+            position: relative;
+        }
+
+        .nav-menu a {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .nav-menu a:hover::before,
+        .nav-menu a.active::before {
+            left: 0;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: #2c3e50;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Employee Profile Section */
+        .employee-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(52, 73, 94, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .employee-profile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .employee-profile:hover::before {
+            transform: translateX(100%);
+        }
+
+        .profile-picture {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            border: 3px solid white;
+            background: #ecf0f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23666"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>');
+            background-size: 60%;
+            background-repeat: no-repeat;
+            background-position: center;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .employee-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .employee-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .employee-info {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .content-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            color: #2c3e50;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border-radius: 2px;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: #f8f9fa;
+            padding: 2.5rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            border-left: 5px solid #e74c3c;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* About Section Specific */
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .about-card {
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+            padding: 2.5rem;
+            border-radius: 15px;
+            border-left: 5px solid #e74c3c;
+        }
+
+        .about-card h3 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-card p {
+            color: #34495e;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Achievements Grid */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .achievement-item {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .achievement-item:hover {
+            transform: scale(1.05);
+        }
+
+        .achievement-year {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .achievement-text {
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+
+        /* Contact Form */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .contact-info {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+        }
+
+        .contact-info h3 {
+            color: #e74c3c;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .contact-info p {
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        /* Login Form */
+        .login-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .login-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: normal;
+            color: #34495e;
+        }
+
+        /* Button Styles */
+        .btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(52, 73, 94, 0.4);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem 10px;
+            }
+
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                gap: 0.5rem;
+                background: white;
+                padding: 1rem;
+                border-radius: 15px;
+                margin-top: 1rem;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            }
+
+            .nav-menu.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+                position: absolute;
+                top: 1rem;
+                left: 1rem;
+            }
+
+            .employee-profile {
+                flex-direction: column;
+                text-align: center;
+                padding: 1.5rem;
+                width: 100%;
+            }
+
+            .employee-details {
+                align-items: center;
+            }
+
+            .main-content {
+                margin: 1rem auto;
+                padding: 0 10px;
+            }
+
+            .content-section {
+                padding: 2rem;
+                margin: 1rem 0;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .about-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-container {
+                padding: 2rem;
+            }
+
+            .login-container {
+                padding: 2rem;
+                margin: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .company-info h1 {
+                font-size: 1.4rem;
+            }
+
+            .company-info p {
+                font-size: 0.8rem;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .employee-profile {
+                padding: 1rem;
+            }
+
+            .profile-picture {
+                width: 55px;
+                height: 55px;
+            }
+
+            .employee-name {
+                font-size: 1rem;
+            }
+
+            .employee-info {
+                font-size: 0.8rem;
+            }
+
+            .content-section {
+                padding: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .form-container {
+                padding: 1.5rem;
+            }
+
+            .login-container {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Tablet specific adjustments */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .header-container {
+                padding: 1rem 30px;
+            }
+
+            .nav-menu {
+                gap: 1.5rem;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .achievements-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-section">
+                <div class="logo">VSP</div>
+                <div class="company-info">
+                    <h1>Vizag Steel Plant</h1>
+                    <p>Excellence in Steel Manufacturing</p>
+                </div>
+            </div>
+            
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            
+            <nav>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#" class="nav-link active" data-section="home">HOME</a></li>
+                    <li><a href="#" class="nav-link" data-section="about">ABOUT</a></li>
+                    <li><a href="#" class="nav-link" data-section="contact">CONTACT US</a></li>
+                    <li><a href="#" class="nav-link" data-section="login">LOGIN</a></li>
+                </ul>
+            </nav>
+
+            <div class="employee-profile">
+                <div class="profile-picture"></div>
+                <div class="employee-details">
+                    <div class="employee-name">Rajesh Kumar</div>
+                    <div class="employee-info">EMP ID: VSP2024001</div>
+                    <div class="employee-info">Senior Engineer</div>
+                    <div class="employee-info">Production Department</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Home Section -->
+        <section id="home" class="content-section active">
+            <h2 class="section-title">Welcome to Vizag Steel Plant</h2>
+            
+            <div class="form-container">
+    <h3 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.5rem;">About Vizag Steel Plant</h3>
+    <div class="form-group">
+        <label for="plantDescription">Plant Description</label>
+        <textarea id="plantDescription" name="plantDescription" readonly style="background: #f8f9fa; cursor: default;">Visakhapatnam Steel Plant (VSP), officially known as Rashtriya Ispat Nigam Limited (RINL), is India's first shore-based integrated steel plant. Located in the port city of Visakhapatnam, Andhra Pradesh, VSP stands as a symbol of India's industrial prowess and technological advancement in the steel sector.
+
+Established in 1982 and commissioned in 1992, VSP has grown to become one of the most modern and efficient steel plants in the country. With a current production capacity of 7.3 million tonnes per annum, the plant produces a wide range of steel products including hot rolled coils, cold rolled coils, galvanized products, wire rods, and structural steel.
+
+The plant is strategically located to leverage the natural port facilities of Visakhapatnam for efficient import of raw materials and export of finished products. VSP is committed to excellence in quality, environmental stewardship, and sustainable development while contributing significantly to India's economic growth.</textarea>
+    </div>
+</div>
+
+            <div style="background: linear-gradient(135deg, #34495e, #2c3e50); color: white; padding: 3rem; border-radius: 20px; margin-top: 2rem;">
+                <h3 style="color: #e74c3c; font-size: 2rem; margin-bottom: 2rem; text-align: center;">Current Plant Information</h3>
+                <div id="currentDescription" style="font-size: 1.1rem; line-height: 1.8;">
+                    <p>Visakhapatnam Steel Plant (VSP), officially known as Rashtriya Ispat Nigam Limited (RINL), is India's first shore-based integrated steel plant. Located in the port city of Visakhapatnam, Andhra Pradesh, VSP stands as a symbol of India's industrial prowess and technological advancement in the steel sector.</p>
+                    
+                    <p style="margin-top: 1rem;">Established in 1982 and commissioned in 1992, VSP has grown to become one of the most modern and efficient steel plants in the country. With a current production capacity of 7.3 million tonnes per annum, the plant produces a wide range of steel products including hot rolled coils, cold rolled coils, galvanized products, wire rods, and structural steel.</p>
+                    
+                    <p style="margin-top: 1rem;">The plant is strategically located to leverage the natural port facilities of Visakhapatnam for efficient import of raw materials and export of finished products. VSP is committed to excellence in quality, environmental stewardship, and sustainable development while contributing significantly to India's economic growth.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="content-section">
+            <h2 class="section-title">About Vizag Steel Plant</h2>
+            
+            <div class="about-grid">
+                <div class="about-card">
+                    <h3>Company Overview</h3>
+                    <p>Rashtriya Ispat Nigam Limited (RINL), operating as Vizag Steel Plant, is a Navratna Public Sector Enterprise under the Ministry of Steel, Government of India. As India's first shore-based integrated steel plant, VSP has been at the forefront of the country's steel revolution since its inception.</p>
+                    
+                    
+                </div>
+
+                <div class="about-card">
+                    <h3>Vision Statement</h3>
+                    <p><strong>Vision:</strong> To be a world-class integrated steel producer, contributing to India's industrial growth while maintaining the highest standards of quality, environmental stewardship, and social responsibility.</p>
+                    <p><strong>Mission:</strong> To produce high-quality steel products through innovative technology, sustainable practices, and a committed workforce.</p>
+                    
+                    
+                </div>
+            </div>
+
+            <div class="about-card" style="margin: 2rem 0;">
+                <h3>History of Vizag Steel Plant</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 2rem 0;">
+                    <div>
+                        <h4 style="color: #e74c3c; margin-bottom: 1rem;">Foundation Era (1971-1982)</h4>
+                        <p>The journey began in 1971 when the foundation stone was laid. Built with Soviet collaboration under the Indo-Soviet friendship agreement, representing a significant milestone in technological cooperation.</p>
+                    </div>
+                    <div>
+                        <h4 style="color: #e74c3c; margin-bottom: 1rem;">Construction Phase (1982-1992)</h4>
+                        <p>A decade of intensive construction and installation of state-of-the-art equipment. The plant was designed with modern blast furnaces, steel melting shops, and rolling mills.</p>
+                    </div>
+                    <div>
+                        <h4 style="color: #e74c3c; margin-bottom: 1rem;">Commercial Operations (1992-Present)</h4>
+                        <p>Commercial production began in 1992. Since then, VSP has continuously modernized facilities and expanded capacity to current 7.3 MTPA.</p>
+                    </div>
+                </div>
+                
+                
+            </div>
+
+            <h3 style="color: #2c3e50; font-size: 2rem; text-align: center; margin: 3rem 0 2rem;">Achievements and Milestones</h3>
+            
+            <div class="achievements-grid">
+                <div class="achievement-item">
+                    <div class="achievement-year">1971</div>
+                    <div class="achievement-text">Foundation Stone Laid</div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-year">1982</div>
+                    <div class="achievement-text">Plant Establishment</div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-year">1992</div>
+                    <div class="achievement-text">Commercial Production Started</div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-year">2003</div>
+                    <div class="achievement-text">ISO 9001:2000 Certification</div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-year">2008</div>
+                    <div class="achievement-text">Capacity Expansion to 6.3 MTPA</div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-year">2015</div>
+                    <div class="achievement-text">Environmental Excellence Award</div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-year">2020</div>
+                    <div class="achievement-text">Digital Transformation</div>
+                </div>
+                <div class="achievement-item">
+                    <div class="achievement-year">2023</div>
+                    <div class="achievement-text">Capacity Enhancement to 7.3 MTPA</div>
+                </div>
+            </div>
+            
+            <div class="form-container">
+                <h3 style="color: #2c3e50; margin-bottom: 1.5rem;">Achievements and Milestones</h3>
+                <p style="color: #34495e; font-size: 1.1rem; line-height: 1.7;">
+        Vizag Steel Plant has achieved numerous milestones since its inception, from the foundation stone laid in 1971 to becoming India's premier shore-based integrated steel plant. Key achievements include ISO certifications, capacity expansions, environmental awards, and successful digital transformation initiatives that have positioned VSP as a leader in the Indian steel industry.
+    </p>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="content-section">
+            <h2 class="section-title">Contact Us</h2>
+            
+            <div class="contact-grid">
+                <div class="form-container">
+                    <h3 style="color: #2c3e50; margin-bottom: 1.5rem;">Contact Information</h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="contactTelephone">Telephone Number</label>
+                            <input type="tel" id="contactTelephone" name="contactTelephone" placeholder="+91-891-2866666" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactEmail">Email Address</label>
+                            <input type="email" id="contactEmail" name="contactEmail" placeholder="info@vizagsteel.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactAddress">Office Address</label>
+                            <textarea id="contactAddress" name="contactAddress" placeholder="Enter office address">Rashtriya Ispat Nigam Limited
+Vizag Steel Plant
+Visakhapatnam - 530031
+Andhra Pradesh, India</textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">Update Contact Info</button>
+                    </form>
+                </div>
+                
+                <div class="contact-info">
+                    <h3>Current Contact Details</h3>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 1rem;">Corporate Office</h4>
+                        <p>Rashtriya Ispat Nigam Limited</p>
+                        <p>Vizag Steel Plant</p>
+                        <p>Visakhapatnam - 530031</p>
+                        <p>Andhra Pradesh, India</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="margin-bottom: 1rem;">Contact Details</h4>
+                        <p><strong>📞 Phone:</strong> +91-891-2866666</p>
+                        <p><strong>📠 Fax:</strong> +91-891-2866600</p>
+                        <p><strong>📧 Email:</strong> info@vizagsteel.com</p>
+                        <p><strong>🌐 Website:</strong> www.vizagsteel.com</p>
+                    </div>
+                    
+                    <div>
+                        <h4 style="margin-bottom: 1rem;">Business Hours</h4>
+                        <p><strong>Operations:</strong> 24/7</p>
+                        <p><strong>Office:</strong> Mon-Fri, 9:00 AM - 6:00 PM</p>
+                        <p><strong>Customer Service:</strong> Mon-Sat, 8:00 AM - 8:00 PM</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+   
+    </main>
+
+    <script>
+        // Navigation functionality
+        function toggleMenu() {
+            const navMenu = document.getElementById('navMenu');
+            navMenu.classList.toggle('active');
+        }
+
+        // Section switching
+        document.addEventListener('DOMContentLoaded', function() {
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('.content-section');
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            const sectionId = this.getAttribute('data-section');
+            if (sectionId === 'login') {
+                // Redirect to Login.html when clicking the LOGIN nav item
+                window.location.href = 'Login.html';
+                return;
+            }
+            e.preventDefault();
+
+            // Remove active class from all links and sections
+            navLinks.forEach(l => l.classList.remove('active'));
+            sections.forEach(s => s.classList.remove('active'));
+
+            // Add active class to clicked link
+            this.classList.add('active');
+
+            // Show corresponding section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Close mobile menu if open
+            document.getElementById('navMenu').classList.remove('active');
+        });
+    });
+});
+
+        // Contact form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            alert('Contact information updated successfully!\n\n' + 
+                  `Telephone: ${data.contactTelephone}\n` +
+                  `Email: ${data.contactEmail}\n` +
+                  `Address: ${data.contactAddress}`);
+        });
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const username = formData.get('username').trim();
+    const password = formData.get('password').trim();
+
+    if (!username || !password) {
+        alert('Please fill in all required fields.');
+        return;
+    }
+
+    // Prepare data for login.php (assuming username = employeeId)
+    const loginData = new FormData();
+    loginData.append('action', 'login');
+    loginData.append('employeeId', username);
+    loginData.append('password', password);
+
+    try {
+        const response = await fetch('login.php', {
+            method: 'POST',
+            body: loginData
+        });
+
+        const contentType = response.headers.get('content-type');
+        let result;
+        if (contentType && contentType.includes('application/json')) {
+            result = await response.json();
+        } else {
+            const textResult = await response.text();
+            result = {
+                success: textResult.includes('Success') || textResult.includes('successful'),
+                message: textResult
+            };
+        }
+
+        if (result.success) {
+            alert('Login successful! Redirecting to dashboard...');
+            window.location.href = 'users.html';
+        } else {
+            alert(result.message || 'Invalid username or password.');
+        }
+    } catch (error) {
+        alert('Network error. Please try again later.');
+        console.error(error);
+    }
+});
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(e) {
+            const navMenu = document.getElementById('navMenu');
+            const menuToggle = document.querySelector('.menu-toggle');
+            
+            if (!navMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+                navMenu.classList.remove('active');
+            }
+        });
+
+        // Form validation styling
+        document.querySelectorAll('input[required], textarea[required]').forEach(element => {
+            element.addEventListener('blur', function() {
+                if (this.value.trim()) {
+                    this.style.borderColor = '#27ae60';
+                } else {
+                    this.style.borderColor = '#e74c3c';
+                }
+            });
+        });
+
+        // Phone number formatting
+        document.getElementById('contactTelephone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 10) {
+                value = value.substring(0, 10);
+            }
+            if (value.length > 0) {
+                if (value.length <= 5) {
+                    e.target.value = '+91-' + value;
+                } else {
+                    e.target.value = '+91-' + value.substring(0, 5) + '-' + value.substring(5);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
